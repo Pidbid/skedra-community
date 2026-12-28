@@ -64,6 +64,7 @@ export const deMessages = {
 		language: "Sprache",
 		german: "Deutsch",
 		english: "English",
+		simplifiedChinese: "Vereinfachtes Chinesisch",
 		back: "Zurück",
 		none: "Keine",
 		default: "Standard",

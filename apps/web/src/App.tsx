@@ -263,6 +263,17 @@ export function App() {
 									</Suspense>
 								}
 							/>
+							<Route
+								path="/zh-CN"
+								element={
+									<Suspense fallback={<PageLoader />}>
+										<RootPage />
+									</Suspense>
+								}
+							/>
+							<Route path="/whiteboard" element={<RootPage />} />
+							<Route path="/en/whiteboard" element={<RootPage />} />
+							<Route path="/zh-CN/whiteboard" element={<RootPage />} />
 
 							<Route element={<AuthLayout />}>
 								<Route

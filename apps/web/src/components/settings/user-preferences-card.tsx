@@ -35,11 +35,14 @@ export function UserPreferencesCard() {
 					</p>
 					<select
 						value={locale}
-						onChange={(event) => setLocale(event.target.value as "de" | "en")}
+						onChange={(event) =>
+							setLocale(event.target.value as "de" | "en" | "zh-CN")
+						}
 						className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
 					>
 						<option value="de">{t("common.german")}</option>
 						<option value="en">{t("common.english")}</option>
+						<option value="zh-CN">{t("common.simplifiedChinese")}</option>
 					</select>
 				</div>
 			</div>

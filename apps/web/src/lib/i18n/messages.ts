@@ -12,4 +12,4 @@ export interface TranslationTree {
 	[key: string]: TranslationValue;
 }
 
-export type LocaleMessages = Record<"de" | "en", TranslationTree>;
+export type LocaleMessages = Record<"de" | "en" | "zh-CN", TranslationTree>;

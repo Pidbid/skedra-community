@@ -21,4 +21,5 @@ test("uses the approved Web due-date classification", () => {
 test("formats date-only values like the Web host", () => {
 	assert.equal(formatKanbanDateTimeValue("2026-01-15", "de"), "15.01.2026");
 	assert.equal(formatKanbanDateTimeValue("2026-01-15", "en"), "01/15/2026");
+	assert.equal(formatKanbanDateTimeValue("2026-01-15", "zh-CN"), "2026/01/15");
 });

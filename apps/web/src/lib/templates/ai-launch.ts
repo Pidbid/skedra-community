@@ -15,6 +15,7 @@ export function createAiLaunchTemplate(
 	theme?: CanvasThemeState,
 ): CanvasElement[] {
 	const defaults = getCanvasElementFactoryDefaults(theme);
+	const chinese = getCurrentLocale() === "zh-CN";
 	const english = getCurrentLocale() === "en";
 	const title = createBaseCanvasElement(defaults, {
 		type: "text",
@@ -27,7 +28,9 @@ export function createAiLaunchTemplate(
 		strokeWidth: 0,
 		text: english
 			? "AI Product Launch · Demo Board"
-			: "AI-Produktlaunch · Demo-Board",
+			: chinese
+				? "AI 产品发布 · 演示画布"
+				: "AI-Produktlaunch · Demo-Board",
 		fontSize: 34,
 		fontFamily: defaults.kanbanFontFamily ?? defaults.fontFamily,
 		textAlign: "left",
@@ -43,7 +46,9 @@ export function createAiLaunchTemplate(
 		strokeWidth: 0,
 		text: english
 			? "A shared plan humans and AI agents can edit together"
-			: "Ein gemeinsamer Plan, den Menschen und AI-Agenten zusammen bearbeiten",
+			: chinese
+				? "人类与 AI Agent 可以共同编辑的共享计划"
+				: "Ein gemeinsamer Plan, den Menschen und AI-Agenten zusammen bearbeiten",
 		fontSize: 18,
 		fontFamily: defaults.kanbanFontFamily ?? defaults.fontFamily,
 		textAlign: "left",
@@ -61,18 +66,28 @@ export function createAiLaunchTemplate(
 					},
 					{ name: "Ready", cards: ["Founding User trial", "Analytics funnel"] },
 				]
-			: [
-					{ name: "Backlog", cards: ["MCP-Landingpage", "Community-Posts"] },
-					{
-						name: "In Arbeit",
-						cards: ["Agenten-Demo aufnehmen", "Registry-Paket"],
-					},
-					{
-						name: "Bereit",
-						cards: ["Founding-User-Trial", "Analytics-Funnel"],
-					},
-				],
-		defaultCardTitle: english ? "New launch task" : "Neue Launch-Aufgabe",
+			: chinese
+				? [
+						{ name: "待办", cards: ["MCP 落地页", "社区内容"] },
+						{ name: "进行中", cards: ["录制 Agent 演示", "注册表包"] },
+						{ name: "已就绪", cards: ["创始用户试用", "分析漏斗"] },
+					]
+				: [
+						{ name: "Backlog", cards: ["MCP-Landingpage", "Community-Posts"] },
+						{
+							name: "In Arbeit",
+							cards: ["Agenten-Demo aufnehmen", "Registry-Paket"],
+						},
+						{
+							name: "Bereit",
+							cards: ["Founding-User-Trial", "Analytics-Funnel"],
+						},
+					],
+		defaultCardTitle: english
+			? "New launch task"
+			: chinese
+				? "新的发布任务"
+				: "Neue Launch-Aufgabe",
 	});
 
 	const tasks = english
@@ -114,7 +129,7 @@ export function createAiLaunchTemplate(
 		: [
 				{
 					id: "story",
-					title: "Story & Positionierung",
+					title: chinese ? "故事与定位" : "Story & Positionierung",
 					startDay: 0,
 					durationDays: 4,
 					progress: 100,
@@ -122,7 +137,7 @@ export function createAiLaunchTemplate(
 				},
 				{
 					id: "demo",
-					title: "Demo-Board & Video",
+					title: chinese ? "演示画布与视频" : "Demo-Board & Video",
 					startDay: 3,
 					durationDays: 6,
 					progress: 55,
@@ -130,7 +145,7 @@ export function createAiLaunchTemplate(
 				},
 				{
 					id: "docs",
-					title: "MCP-Doku & Registry",
+					title: chinese ? "MCP 文档与注册表" : "MCP-Doku & Registry",
 					startDay: 5,
 					durationDays: 5,
 					progress: 35,
@@ -138,7 +153,7 @@ export function createAiLaunchTemplate(
 				},
 				{
 					id: "launch",
-					title: "Community-Launch",
+					title: chinese ? "社区发布" : "Community-Launch",
 					startDay: 11,
 					durationDays: 1,
 					progress: 0,
@@ -149,7 +164,11 @@ export function createAiLaunchTemplate(
 	const gantt = createGanttChartElements(defaults, {
 		x: cx - 700,
 		y: cy + 90,
-		title: english ? "Launch timeline" : "Launch-Zeitachse",
+		title: english
+			? "Launch timeline"
+			: chinese
+				? "发布时间线"
+				: "Launch-Zeitachse",
 		startDate: new Date().toISOString().slice(0, 10),
 		dayCount: 21,
 		canvasViewportDayCount: 21,

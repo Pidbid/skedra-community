@@ -2,7 +2,7 @@ import { useLocaleStore } from "@/stores/locale";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { TranslationParams, TranslationTree } from "./messages";
 
-export type Locale = "de" | "en";
+export type Locale = "de" | "en" | "zh-CN";
 
 type Messages = Partial<Record<Locale, TranslationTree>>;
 const loadedMessages: Messages = {};
@@ -11,6 +11,8 @@ const loadingMessages = new Map<Locale, Promise<TranslationTree>>();
 const localeLoaders: Record<Locale, () => Promise<TranslationTree>> = {
 	de: () => import("./messages.de").then((module) => module.deMessages),
 	en: () => import("./messages.en").then((module) => module.enMessages),
+	"zh-CN": () =>
+		import("./messages.zh-CN").then((module) => module.zhCNMessages),
 };
 
 async function loadLocaleMessages(locale: Locale) {

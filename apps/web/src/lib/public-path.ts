@@ -20,16 +20,40 @@ const deToEnPath = new Map([
 const enToDePath = new Map(
 	Array.from(deToEnPath, ([dePath, enPath]) => [enPath, dePath]),
 );
+const enToZhPath = new Map(
+	Array.from(deToEnPath, ([, enPath]) => [
+		enPath,
+		`/zh-CN${enPath === "/en" ? "" : enPath.slice("/en".length)}`,
+	]),
+);
+const zhToEnPath = new Map(
+	Array.from(enToZhPath, ([enPath, zhPath]) => [zhPath, enPath]),
+);
+
+function normalizePublicPath(pathname: string) {
+	return pathname.length > 1 && pathname.endsWith("/")
+		? pathname.slice(0, -1)
+		: pathname;
+}
 
 /** Returns the locale encoded in an indexable public URL. */
 export function getPublicPathLocale(pathname: string): Locale | null {
-	if (enToDePath.has(pathname)) return "en";
-	return deToEnPath.has(pathname) ? "de" : null;
+	const normalizedPathname = normalizePublicPath(pathname);
+	if (enToDePath.has(normalizedPathname)) return "en";
+	if (zhToEnPath.has(normalizedPathname)) return "zh-CN";
+	return deToEnPath.has(normalizedPathname) ? "de" : null;
 }
 
 /** Keeps public navigation inside the selected language URL namespace. */
 export function localizePublicPath(pathname: string, locale: Locale) {
-	const dePath = enToDePath.get(pathname) ?? pathname;
+	const normalizedPathname = normalizePublicPath(pathname);
+	const enPath =
+		zhToEnPath.get(normalizedPathname) ??
+		deToEnPath.get(normalizedPathname) ??
+		(normalizedPathname === "/" ? "/en" : normalizedPathname);
+	const dePath = enToDePath.get(enPath) ?? enPath;
 	if (!deToEnPath.has(dePath)) return pathname;
-	return locale === "de" ? dePath : (deToEnPath.get(dePath) ?? pathname);
+	if (locale === "de") return dePath;
+	if (locale === "zh-CN") return enToZhPath.get(enPath) ?? pathname;
+	return enPath;
 }

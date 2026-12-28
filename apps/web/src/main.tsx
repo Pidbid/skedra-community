@@ -38,12 +38,19 @@ function renderBootstrapError(error: unknown) {
 	message.textContent =
 		getCurrentLocale() === "de"
 			? "Skedra konnte nicht geladen werden. Bitte lade die Seite neu."
-			: "Skedra could not be loaded. Please reload the page.";
+			: getCurrentLocale() === "zh-CN"
+				? "Skedra 无法加载，请重新加载页面。"
+				: "Skedra could not be loaded. Please reload the page.";
 	const reload = document.createElement("button");
 	reload.type = "button";
 	reload.className =
 		"ml-4 rounded-md bg-primary px-4 py-2 text-primary-foreground";
-	reload.textContent = getCurrentLocale() === "de" ? "Neu laden" : "Reload";
+	reload.textContent =
+		getCurrentLocale() === "de"
+			? "Neu laden"
+			: getCurrentLocale() === "zh-CN"
+				? "重新加载"
+				: "Reload";
 	reload.addEventListener("click", () => window.location.reload());
 	container.append(message, reload);
 	rootElement.replaceChildren(container);

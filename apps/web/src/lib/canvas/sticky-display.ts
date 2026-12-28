@@ -15,21 +15,30 @@ export {
 
 export function getStickyColors() {
 	const locale = getCurrentLocale();
-	return locale === "en"
+	return locale === "zh-CN"
 		? [
-				{ name: "Yellow", value: "#FFF3BF" },
-				{ name: "Green", value: "#D3F9D8" },
-				{ name: "Blue", value: "#D0EBFF" },
-				{ name: "Pink", value: "#FFD6E0" },
-				{ name: "Orange", value: "#FFE0CC" },
-				{ name: "Purple", value: "#E5DBFF" },
+				{ name: "黄色", value: "#FFF3BF" },
+				{ name: "绿色", value: "#D3F9D8" },
+				{ name: "蓝色", value: "#D0EBFF" },
+				{ name: "粉色", value: "#FFD6E0" },
+				{ name: "橙色", value: "#FFE0CC" },
+				{ name: "紫色", value: "#E5DBFF" },
 			]
-		: [
-				{ name: "Gelb", value: "#FFF3BF" },
-				{ name: "Gruen", value: "#D3F9D8" },
-				{ name: "Blau", value: "#D0EBFF" },
-				{ name: "Rosa", value: "#FFD6E0" },
-				{ name: "Orange", value: "#FFE0CC" },
-				{ name: "Lila", value: "#E5DBFF" },
-			];
+		: locale === "en"
+			? [
+					{ name: "Yellow", value: "#FFF3BF" },
+					{ name: "Green", value: "#D3F9D8" },
+					{ name: "Blue", value: "#D0EBFF" },
+					{ name: "Pink", value: "#FFD6E0" },
+					{ name: "Orange", value: "#FFE0CC" },
+					{ name: "Purple", value: "#E5DBFF" },
+				]
+			: [
+					{ name: "Gelb", value: "#FFF3BF" },
+					{ name: "Gruen", value: "#D3F9D8" },
+					{ name: "Blau", value: "#D0EBFF" },
+					{ name: "Rosa", value: "#FFD6E0" },
+					{ name: "Orange", value: "#FFE0CC" },
+					{ name: "Lila", value: "#E5DBFF" },
+				];
 }

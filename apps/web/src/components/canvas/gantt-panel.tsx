@@ -227,7 +227,13 @@ export function GanttPanel({
 				onFitElements(chartElements);
 			}}
 			translate={translate}
-			locale={getCurrentLocale() === "de" ? "de-CH" : "en-US"}
+			locale={
+				getCurrentLocale() === "de"
+					? "de-CH"
+					: getCurrentLocale() === "zh-CN"
+						? "zh-CN"
+						: "en-US"
+			}
 			today={new Date().toISOString().slice(0, 10)}
 			onChange={handleChange}
 			onCreate={createChart}

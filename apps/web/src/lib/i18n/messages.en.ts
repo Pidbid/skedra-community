@@ -62,6 +62,7 @@ export const enMessages = {
 		language: "Language",
 		german: "Deutsch",
 		english: "English",
+		simplifiedChinese: "简体中文",
 		back: "Back",
 		none: "None",
 		default: "Default",

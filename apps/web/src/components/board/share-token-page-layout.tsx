@@ -142,7 +142,11 @@ function PublicBoardAttribution({
 					size="sm"
 					className="h-8 px-2.5"
 					aria-label={
-						locale === "en" ? "Use as template" : "Als Vorlage verwenden"
+						locale === "en"
+							? "Use as template"
+							: locale === "zh-CN"
+								? "用作模板"
+								: "Als Vorlage verwenden"
 					}
 					onClick={useTemplate}
 				>
@@ -155,10 +159,14 @@ function PublicBoardAttribution({
 						{copyUnavailable
 							? locale === "en"
 								? "Board is still loading"
-								: "Board lädt noch"
+								: locale === "zh-CN"
+									? "画布仍在加载"
+									: "Board lädt noch"
 							: locale === "en"
 								? "Use as template"
-								: "Als Vorlage verwenden"}
+								: locale === "zh-CN"
+									? "用作模板"
+									: "Als Vorlage verwenden"}
 					</span>
 				</Button>
 			) : null}

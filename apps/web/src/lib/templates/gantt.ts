@@ -25,7 +25,13 @@ export function ganttAppearance(
 }
 
 export function ganttDateLabel(startDate: string, endDate: string): string {
-	const locale = getCurrentLocale() === "de" ? "de-CH" : "en-US";
+	const currentLocale = getCurrentLocale();
+	const locale =
+		currentLocale === "de"
+			? "de-CH"
+			: currentLocale === "zh-CN"
+				? "zh-CN"
+				: "en-US";
 	const formatter = new Intl.DateTimeFormat(locale, {
 		month: "short",
 		day: "numeric",

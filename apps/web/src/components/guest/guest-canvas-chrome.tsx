@@ -76,7 +76,7 @@ export function GuestCanvasChrome({
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const publicPath = (path: string) => localizePublicPath(path, locale);
-	const selectLocale = (nextLocale: "de" | "en") => {
+	const selectLocale = (nextLocale: "de" | "en" | "zh-CN") => {
 		setLocale(nextLocale);
 		navigate(localizePublicPath(pathname, nextLocale));
 	};
@@ -242,12 +242,13 @@ export function GuestCanvasChrome({
 							<select
 								value={locale}
 								onChange={(event) =>
-									selectLocale(event.target.value as "de" | "en")
+									selectLocale(event.target.value as "de" | "en" | "zh-CN")
 								}
 								className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
 							>
 								<option value="de">{t("common.german")}</option>
 								<option value="en">{t("common.english")}</option>
+								<option value="zh-CN">{t("common.simplifiedChinese")}</option>
 							</select>
 						</div>
 
