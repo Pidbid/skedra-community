@@ -1,5 +1,6 @@
 import type { CanvasThemeState } from "@/lib/canvas/canvas-defaults";
 import { getCanvasElementFactoryDefaults } from "@/lib/canvas/canvas-factory-defaults";
+import { dateLocales } from "@/lib/i18n";
 import { getCurrentLocale } from "@/stores/locale";
 import {
 	type CanvasElement,
@@ -25,13 +26,7 @@ export function ganttAppearance(
 }
 
 export function ganttDateLabel(startDate: string, endDate: string): string {
-	const currentLocale = getCurrentLocale();
-	const locale =
-		currentLocale === "de"
-			? "de-CH"
-			: currentLocale === "zh-CN"
-				? "zh-CN"
-				: "en-US";
+	const locale = dateLocales[getCurrentLocale()];
 	const formatter = new Intl.DateTimeFormat(locale, {
 		month: "short",
 		day: "numeric",

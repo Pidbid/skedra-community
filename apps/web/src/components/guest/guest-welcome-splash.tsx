@@ -43,117 +43,45 @@ export function GuestWelcomeSplash({
 			<div className="studio-welcome-scroll">
 				<section
 					className="studio-welcome"
-					aria-label={
-						locale === "de"
-							? "Willkommen bei Skedra"
-							: locale === "zh-CN"
-								? "欢迎使用 Skedra"
-								: "Welcome to Skedra"
-					}
+					aria-label={t("guestWelcome.label")}
 				>
 					<BrandLogo markClassName="h-10 w-10" wordmarkClassName="text-2xl" />
-					<p className="studio-welcome-kicker">
-						{locale === "de"
-							? "GROSSE IDEEN FANGEN KLEIN AN."
-							: locale === "zh-CN"
-								? "伟大的想法始于细节。"
-								: "BIG IDEAS START SMALL."}
-					</p>
+					<p className="studio-welcome-kicker">{t("guestWelcome.kicker")}</p>
 					<h1>
-						{locale === "de"
-							? "Was geht dir"
-							: locale === "zh-CN"
-								? "你在想"
-								: "What's on"}
+						{t("guestWelcome.headline")}
 						<br />
-						<span>
-							{locale === "de"
-								? "durch den Kopf?"
-								: locale === "zh-CN"
-									? "什么？"
-									: "your mind?"}
-						</span>
+						<span>{t("guestWelcome.highlight")}</span>
 					</h1>
 					<p className="studio-welcome-description">
-						{locale === "de"
-							? "Eine Idee, ein Plan, ein erster Strich. Hier ist Platz dafür."
-							: locale === "zh-CN"
-								? "一个想法、一份计划、第一笔草图，这里都能容纳。"
-								: "An idea, a plan, a first sketch. There's room for it here."}
+						{t("guestWelcome.description")}
 					</p>
 					<div className="studio-start-actions">
 						<button type="button" onClick={() => setActiveTool("freehand")}>
 							<PenLine />
-							<strong>
-								{locale === "de"
-									? "Loszeichnen"
-									: locale === "zh-CN"
-										? "开始绘图"
-										: "Start drawing"}
-							</strong>
-							<span>
-								{locale === "de"
-									? "Einfach anfangen"
-									: locale === "zh-CN"
-										? "留下你的第一笔"
-										: "Make your first mark"}
-							</span>
+							<strong>{t("guestWelcome.draw")}</strong>
+							<span>{t("guestWelcome.drawHint")}</span>
 							<ArrowRight />
 						</button>
 						<button type="button" onClick={() => setActivePanel("sticky")}>
 							<StickyNote />
-							<strong>
-								{locale === "de"
-									? "Ideen sammeln"
-									: locale === "zh-CN"
-										? "收集想法"
-										: "Collect ideas"}
-							</strong>
-							<span>
-								{locale === "de"
-									? "Mit Sticky Notes"
-									: locale === "zh-CN"
-										? "使用便签"
-										: "With sticky notes"}
-							</span>
+							<strong>{t("guestWelcome.ideas")}</strong>
+							<span>{t("guestWelcome.ideasHint")}</span>
 							<ArrowRight />
 						</button>
 						<button type="button" onClick={onOpenFile}>
 							<FolderOpen />
-							<strong>
-								{locale === "de"
-									? "Board öffnen"
-									: locale === "zh-CN"
-										? "打开画布"
-										: "Open a board"}
-							</strong>
-							<span>
-								{locale === "de"
-									? "Datei importieren"
-									: locale === "zh-CN"
-										? "导入文件"
-										: "Import a file"}
-							</span>
+							<strong>{t("guestWelcome.open")}</strong>
+							<span>{t("guestWelcome.openHint")}</span>
 							<ArrowRight />
 						</button>
 					</div>
 					<div className="studio-welcome-cloud">
 						<div>
 							<Cloud />
-							<span>
-								{locale === "de"
-									? "Gemeinsam wird mehr daraus."
-									: locale === "zh-CN"
-										? "一起让想法变得更好。"
-										: "Better ideas, together."}
-							</span>
+							<span>{t("guestWelcome.together")}</span>
 						</div>
 						<button type="button" onClick={onOpenLiveCollaboration}>
-							{locale === "de"
-								? "Zusammenarbeiten"
-								: locale === "zh-CN"
-									? "开始协作"
-									: "Collaborate"}
+							{t("guestWelcome.collaborate")}
 							<ArrowRight />
 						</button>
 					</div>
@@ -162,20 +90,10 @@ export function GuestWelcomeSplash({
 					</p>
 					<nav
 						className="studio-welcome-links"
-						aria-label={
-							locale === "de"
-								? "Mehr über Skedra"
-								: locale === "zh-CN"
-									? "了解更多 Skedra 信息"
-									: "More about Skedra"
-						}
+						aria-label={t("guestWelcome.more")}
 					>
 						<Link to={publicPath("/whiteboard")}>
-							{locale === "de"
-								? "Skedra entdecken"
-								: locale === "zh-CN"
-									? "探索 Skedra"
-									: "Discover Skedra"}
+							{t("guestWelcome.discover")}
 						</Link>
 						<button type="button" onClick={onOpenHelp}>
 							<HelpCircle />
@@ -186,7 +104,7 @@ export function GuestWelcomeSplash({
 						</button>
 						<a href={DISCORD_URL} target="_blank" rel="noreferrer">
 							<Users />
-							{locale === "zh-CN" ? "社区" : "Community"}
+							{t("guestWelcome.community")}
 						</a>
 						{!isLoggedIn && (
 							<Link

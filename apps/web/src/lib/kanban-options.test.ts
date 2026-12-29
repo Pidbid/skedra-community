@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { loadI18nMessages } from "@/lib/i18n";
 import { useLocaleStore } from "@/stores/locale";
 import {
 	getDefaultKanbanBoardLists,
@@ -8,7 +9,8 @@ import {
 	getKanbanPriorities,
 } from "./canvas/kanban-options";
 
-test("uses Chinese defaults for Kanban creation and priorities", () => {
+test("uses Chinese defaults for Kanban creation and priorities", async () => {
+	await loadI18nMessages("zh-CN");
 	const previous = useLocaleStore.getState().locale;
 	useLocaleStore.setState({ locale: "zh-CN" });
 	try {

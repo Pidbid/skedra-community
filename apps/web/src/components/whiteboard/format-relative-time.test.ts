@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { loadI18nMessages } from "@/lib/i18n";
 import { formatRelativeTime } from "./format-relative-time";
 
-test("formats Chinese comment relative times", () => {
+test("formats Chinese comment relative times", async () => {
+	await loadI18nMessages("zh-CN");
 	const now = Date.now();
 	assert.equal(formatRelativeTime("zh-CN", new Date(now)), "刚刚");
 	assert.equal(

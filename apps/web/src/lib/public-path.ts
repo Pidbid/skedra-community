@@ -1,36 +1,31 @@
 import type { Locale } from "@/lib/i18n";
 
-const deToEnPath = new Map([
-	["/", "/en"],
-	["/whiteboard", "/en/whiteboard"],
-	["/mcp", "/en/mcp"],
-	["/pricing", "/en/pricing"],
-	["/about", "/en/about"],
-	["/guides", "/en/guides"],
-	["/online-whiteboard-ohne-anmeldung", "/en/online-whiteboard-without-signup"],
-	["/verschluesseltes-online-whiteboard", "/en/encrypted-online-whiteboard"],
-	[
-		"/open-source-whiteboard-self-hosted",
-		"/en/open-source-whiteboard-self-hosted",
-	],
-	["/infinite-canvas", "/en/infinite-canvas"],
-	["/skedra-vs-excalidraw", "/en/skedra-vs-excalidraw"],
-]);
+// Only the guest app routes have a Chinese page. Don't synthesize links to
+// translations of static website pages that aren't published.
+const publicPaths: Array<{ de: string; en: string; "zh-CN"?: string }> = [
+	{ de: "/", en: "/en", "zh-CN": "/zh-CN" },
+	{ de: "/whiteboard", en: "/en/whiteboard", "zh-CN": "/zh-CN/whiteboard" },
+	{ de: "/mcp", en: "/en/mcp" },
+	{ de: "/pricing", en: "/en/pricing" },
+	{ de: "/about", en: "/en/about" },
+	{ de: "/guides", en: "/en/guides" },
+	{
+		de: "/online-whiteboard-ohne-anmeldung",
+		en: "/en/online-whiteboard-without-signup",
+	},
+	{
+		de: "/verschluesseltes-online-whiteboard",
+		en: "/en/encrypted-online-whiteboard",
+	},
+	{
+		de: "/open-source-whiteboard-self-hosted",
+		en: "/en/open-source-whiteboard-self-hosted",
+	},
+	{ de: "/infinite-canvas", en: "/en/infinite-canvas" },
+	{ de: "/skedra-vs-excalidraw", en: "/en/skedra-vs-excalidraw" },
+];
 
-const enToDePath = new Map(
-	Array.from(deToEnPath, ([dePath, enPath]) => [enPath, dePath]),
-);
-const enToZhPath = new Map(
-	Array.from(deToEnPath, ([, enPath]) => [
-		enPath,
-		`/zh-CN${enPath === "/en" ? "" : enPath.slice("/en".length)}`,
-	]),
-);
-const zhToEnPath = new Map(
-	Array.from(enToZhPath, ([enPath, zhPath]) => [zhPath, enPath]),
-);
-
-function normalizePublicPath(pathname: string) {
+function normalizePath(pathname: string) {
 	return pathname.length > 1 && pathname.endsWith("/")
 		? pathname.slice(0, -1)
 		: pathname;
@@ -38,22 +33,20 @@ function normalizePublicPath(pathname: string) {
 
 /** Returns the locale encoded in an indexable public URL. */
 export function getPublicPathLocale(pathname: string): Locale | null {
-	const normalizedPathname = normalizePublicPath(pathname);
-	if (enToDePath.has(normalizedPathname)) return "en";
-	if (zhToEnPath.has(normalizedPathname)) return "zh-CN";
-	return deToEnPath.has(normalizedPathname) ? "de" : null;
+	const path = normalizePath(pathname);
+	for (const page of publicPaths) {
+		if (page.de === path) return "de";
+		if (page.en === path) return "en";
+		if (page["zh-CN"] === path) return "zh-CN";
+	}
+	return null;
 }
 
 /** Keeps public navigation inside the selected language URL namespace. */
 export function localizePublicPath(pathname: string, locale: Locale) {
-	const normalizedPathname = normalizePublicPath(pathname);
-	const enPath =
-		zhToEnPath.get(normalizedPathname) ??
-		deToEnPath.get(normalizedPathname) ??
-		(normalizedPathname === "/" ? "/en" : normalizedPathname);
-	const dePath = enToDePath.get(enPath) ?? enPath;
-	if (!deToEnPath.has(dePath)) return pathname;
-	if (locale === "de") return dePath;
-	if (locale === "zh-CN") return enToZhPath.get(enPath) ?? pathname;
-	return enPath;
+	const path = normalizePath(pathname);
+	const page = publicPaths.find(
+		(p) => p.de === path || p.en === path || p["zh-CN"] === path,
+	);
+	return page?.[locale] ?? pathname;
 }

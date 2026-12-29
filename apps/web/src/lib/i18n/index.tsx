@@ -1,11 +1,26 @@
 import { useLocaleStore } from "@/stores/locale";
-import { createContext, useContext, useEffect, useState } from "react";
-import type { TranslationParams, TranslationTree } from "./messages";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+import type {
+	LocaleMessages,
+	TranslationParams,
+	TranslationTree,
+} from "./messages";
 
 export type Locale = "de" | "en" | "zh-CN";
 
-type Messages = Partial<Record<Locale, TranslationTree>>;
-const loadedMessages: Messages = {};
+export const dateLocales: Record<Locale, string> = {
+	de: "de-CH",
+	en: "en-US",
+	"zh-CN": "zh-CN",
+};
+const loadedMessages: Partial<LocaleMessages> = {};
 const loadingMessages = new Map<Locale, Promise<TranslationTree>>();
 
 const localeLoaders: Record<Locale, () => Promise<TranslationTree>> = {
@@ -103,12 +118,23 @@ export function translate(
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
 	const locale = useLocaleStore((state) => state.locale);
-	const setLocale = useLocaleStore((state) => state.setLocale);
+	const commitLocale = useLocaleStore((state) => state.setLocale);
+	const requestedLocale = useRef(locale);
+	// Canvas defaults are persisted, so don't expose a locale with only fallback strings.
+	const setLocale = useCallback(
+		async (next: Locale) => {
+			requestedLocale.current = next;
+			if (!loadedMessages[next]) await loadI18nMessages(next);
+			if (requestedLocale.current === next) commitLocale(next);
+		},
+		[commitLocale],
+	);
 	const [messagesVersion, setMessagesVersion] = useState(0);
 
 	useEffect(() => {
 		let cancelled = false;
 		setDocumentLocale(locale);
+		if (loadedMessages[locale]) return;
 		void loadI18nMessages(locale).then(() => {
 			if (!cancelled) setMessagesVersion((version) => version + 1);
 		});

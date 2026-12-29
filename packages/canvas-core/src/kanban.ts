@@ -107,18 +107,14 @@ export function formatKanbanDateTimeValue(
 	);
 	if (match) {
 		const [, year, month, day, hours, minutes] = match;
-		if (hours && minutes) {
-			return locale === "en"
-				? `${month}/${day}/${year}, ${hours}:${minutes}`
+		const date =
+			locale === "en"
+				? `${month}/${day}/${year}`
 				: locale === "zh-CN"
-					? `${year}/${month}/${day}, ${hours}:${minutes}`
-					: `${day}.${month}.${year}, ${hours}:${minutes}`;
-		}
-		return locale === "en"
-			? `${month}/${day}/${year}`
-			: locale === "zh-CN"
-				? `${year}/${month}/${day}`
-				: `${day}.${month}.${year}`;
+					? `${year}/${month}/${day}`
+					: `${day}.${month}.${year}`;
+		if (!hours || !minutes) return date;
+		return `${date}${locale === "zh-CN" ? " " : ", "}${hours}:${minutes}`;
 	}
 
 	try {

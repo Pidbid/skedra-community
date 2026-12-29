@@ -78,6 +78,9 @@ test("first visits use the browser language and preserve saved choices and local
 		["/whiteboard", "de"],
 		["/en/whiteboard", "en"],
 		["/en", "en"],
+		["/zh-CN/whiteboard/", "zh-CN"],
+		["/zh-CN", "zh-CN"],
+		["/en/", "en"],
 	] as const) {
 		browser.history.replaceState(null, "", path);
 		initLocale();
@@ -97,6 +100,22 @@ test("first visits use the browser language and preserve saved choices and local
 	await loadI18nMessages("zh-CN");
 	assert.equal(translate("zh-CN", "common.save"), "保存");
 	assert.equal(translate("zh-CN", "common.simplifiedChinese"), "简体中文");
+	assert.equal(translate("zh-CN", "guestCanvas.clearCanvas"), "清空画布");
+	assert.equal(
+		translate("zh-CN", "project.activityFeed.events.boardRenamed", {
+			user: "小林",
+			previous: "草稿",
+			board: "定稿",
+		}),
+		"小林 将“草稿”重命名为“定稿”",
+	);
+	browser.history.replaceState(null, "", "/?invite=abc#canvas");
+	await useLocaleStore.persist.rehydrate();
+	initLocale();
+	assert.equal(
+		browser.location.href,
+		"https://skedra.xyz/zh-CN?invite=abc#canvas",
+	);
 	assert.equal(localizePublicPath("/en", "zh-CN"), "/zh-CN");
 	assert.equal(
 		localizePublicPath("/en/whiteboard", "zh-CN"),
@@ -107,4 +126,12 @@ test("first visits use the browser language and preserve saved choices and local
 	assert.equal(localizePublicPath("/zh-CN", "de"), "/");
 	assert.equal(getPublicPathLocale("/zh-CN/"), "zh-CN");
 	assert.equal(getPublicPathLocale("/zh-CN/whiteboard/"), "zh-CN");
+	assert.equal(
+		localizePublicPath("/zh-CN/whiteboard/", "en"),
+		"/en/whiteboard",
+	);
+	assert.equal(localizePublicPath("/zh-CN/whiteboard", "de"), "/whiteboard");
+	assert.equal(localizePublicPath("/board/abc/", "zh-CN"), "/board/abc/");
+	assert.equal(localizePublicPath("/en/about", "zh-CN"), "/en/about");
+	assert.equal(getPublicPathLocale("/zh-CN/about"), null);
 });
