@@ -54,7 +54,7 @@ export function ActivityFeed() {
 									<p className="text-sm leading-snug text-foreground">
 										{formatActivityMessage(t, item, "library")}
 									</p>
-									<p className="board-date mt-1 text-xs text-muted-foreground">
+									<p className="mt-1 text-xs text-muted-foreground">
 										{new Date(item.createdAt).toLocaleString(locale)}
 									</p>
 									{canOpen && (

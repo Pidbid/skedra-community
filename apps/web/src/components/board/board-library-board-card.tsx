@@ -154,7 +154,7 @@ export function BoardLibraryGridCard({
 							<p className="truncate font-semibold text-sm hover:text-primary transition-colors text-foreground">
 								{board.name}
 							</p>
-							<p className="board-date text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+							<p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
 								<Clock className="h-3 w-3 shrink-0" />
 								<span>
 									{t("boardLibrary.updatedAt", {
@@ -168,7 +168,7 @@ export function BoardLibraryGridCard({
 							<p className="truncate font-semibold text-sm text-foreground">
 								{board.name}
 							</p>
-							<p className="board-date text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+							<p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
 								<Archive className="h-3 w-3 shrink-0" />
 								<span>
 									{t("project.canvasLibrary.archivedAt", {
@@ -235,7 +235,7 @@ export function BoardLibraryListRow({
 						</span>
 					)}
 
-					<div className="board-date flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted-foreground">
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted-foreground">
 						<span className="flex items-center gap-1">
 							<Calendar className="h-3 w-3" />
 							{t("boardLibrary.createdAt", {

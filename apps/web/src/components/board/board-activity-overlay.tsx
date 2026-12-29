@@ -170,7 +170,6 @@ export function BoardActivityOverlay({
 									<p
 										className={cn(
 											"mt-1 text-[11px]",
-											"board-date",
 											embedded ? "text-muted-foreground" : "text-white/45",
 										)}
 									>
