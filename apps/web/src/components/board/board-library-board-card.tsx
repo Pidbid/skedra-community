@@ -20,6 +20,7 @@ import {
 	Users,
 } from "lucide-react";
 import { Link } from "react-router";
+import { BoardTimestamp } from "./board-timestamp";
 
 export interface BoardLibraryBoard {
 	id: string;
@@ -116,7 +117,6 @@ export function BoardLibraryGridCard({
 	emptyPreviewLabel,
 	actions,
 }: BoardLibraryGridCardProps) {
-	const { t, locale } = useI18n();
 	const isActiveTab = tab === "boards";
 
 	return (
@@ -156,11 +156,7 @@ export function BoardLibraryGridCard({
 							</p>
 							<p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
 								<Clock className="h-3 w-3 shrink-0" />
-								<span>
-									{t("boardLibrary.updatedAt", {
-										date: new Date(board.updatedAt).toLocaleDateString(locale),
-									})}
-								</span>
+								<BoardTimestamp kind="updated" value={board.updatedAt} />
 							</p>
 						</Link>
 					) : (
@@ -170,15 +166,10 @@ export function BoardLibraryGridCard({
 							</p>
 							<p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
 								<Archive className="h-3 w-3 shrink-0" />
-								<span>
-									{t("project.canvasLibrary.archivedAt", {
-										date: new Date(
-											board.archivedAt
-												? String(board.archivedAt)
-												: String(board.updatedAt),
-										).toLocaleDateString(locale),
-									})}
-								</span>
+								<BoardTimestamp
+									kind="archived"
+									value={board.archivedAt ?? board.updatedAt}
+								/>
 							</p>
 						</div>
 					)}
@@ -212,7 +203,7 @@ export function BoardLibraryListRow({
 	isOwner,
 	actions,
 }: BoardLibraryListRowProps) {
-	const { t, locale } = useI18n();
+	const { t } = useI18n();
 	const isActiveTab = tab === "boards";
 
 	return (
@@ -235,19 +226,14 @@ export function BoardLibraryListRow({
 						</span>
 					)}
 
-					<div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted-foreground">
+					<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
 						<span className="flex items-center gap-1">
 							<Calendar className="h-3 w-3" />
-							{t("boardLibrary.createdAt", {
-								date: new Date(board.createdAt).toLocaleDateString(locale),
-							})}
+							<BoardTimestamp kind="created" value={board.createdAt} />
 						</span>
-						<span className="hidden sm:inline">•</span>
 						<span className="flex items-center gap-1">
 							<Clock className="h-3 w-3" />
-							{t("boardLibrary.updatedAt", {
-								date: new Date(board.updatedAt).toLocaleDateString(locale),
-							})}
+							<BoardTimestamp kind="updated" value={board.updatedAt} />
 						</span>
 					</div>
 				</div>

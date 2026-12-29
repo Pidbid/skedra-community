@@ -11,6 +11,7 @@ import { getUserInitials } from "@/lib/user-initials";
 import { cn } from "@/lib/utils";
 import { Loader2, X } from "lucide-react";
 import { activityIcons, formatActivityMessage } from "./activity-feed-utils";
+import { BoardTimestamp } from "./board-timestamp";
 
 interface BoardActivityOverlayProps {
 	whiteboardId: string;
@@ -29,7 +30,7 @@ export function BoardActivityOverlay({
 	embedded = false,
 	className,
 }: BoardActivityOverlayProps) {
-	const { locale, t } = useI18n();
+	const { t } = useI18n();
 	const { data: activities, isLoading } =
 		trpc.whiteboard.listBoardActivity.useQuery(
 			{ whiteboardId, limit: 50 },
@@ -173,7 +174,7 @@ export function BoardActivityOverlay({
 											embedded ? "text-muted-foreground" : "text-white/45",
 										)}
 									>
-										{new Date(item.createdAt).toLocaleString(locale)}
+										<BoardTimestamp kind="activity" value={item.createdAt} />
 									</p>
 								</div>
 							</div>

@@ -7,9 +7,10 @@ import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
 import { Link } from "react-router";
 import { activityIcons, formatActivityMessage } from "./activity-feed-utils";
+import { BoardTimestamp } from "./board-timestamp";
 
 export function ActivityFeed() {
-	const { locale, t } = useI18n();
+	const { t } = useI18n();
 	const { data: activities, isLoading } = trpc.whiteboard.listActivity.useQuery(
 		{ limit: 25 },
 	);
@@ -54,17 +55,17 @@ export function ActivityFeed() {
 									<p className="text-sm leading-snug text-foreground">
 										{formatActivityMessage(t, item, "library")}
 									</p>
-									<p className="mt-1 text-xs text-muted-foreground">
-										{new Date(item.createdAt).toLocaleString(locale)}
-									</p>
-									{canOpen && (
-										<Link
-											to={`/board/${item.whiteboard.id}`}
-											className="mt-1 inline-block text-xs font-medium text-primary hover:underline"
-										>
-											{t("project.activityFeed.openBoard")}
-										</Link>
-									)}
+									<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+										<BoardTimestamp kind="activity" value={item.createdAt} />
+										{canOpen && (
+											<Link
+												to={`/board/${item.whiteboard.id}`}
+												className="font-medium text-primary hover:underline"
+											>
+												{t("project.activityFeed.openBoard")}
+											</Link>
+										)}
+									</div>
 								</div>
 							</li>
 						);
