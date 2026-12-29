@@ -15,9 +15,6 @@ export function KanbanQuickActions({
 	const priority = element.customData?.priority as KanbanPriority | null;
 	const dueDate = element.customData?.dueDate as string | null;
 	const due = getDueStatus(dueDate, !!element.customData?.dueComplete);
-	const dateLabel = dueDate
-		? formatDateTime(dueDate)
-		: t("canvas.kanban.dueDate");
 	const [dateFocused, setDateFocused] = useState(false);
 	const stop = (event: React.SyntheticEvent) => event.stopPropagation();
 	const controlStyle = {
@@ -71,12 +68,14 @@ export function KanbanQuickActions({
 			) : null}
 			{(editable || dueDate) && (
 				<div
-					title={dueDate ? `${due.label} ${dateLabel}` : dateLabel}
+					title={
+						dueDate
+							? `${due.label} ${formatDateTime(dueDate)}`
+							: t("canvas.kanban.dueDate")
+					}
 					style={{
 						...controlStyle,
-						flex: editable ? 1 : "0 1 auto",
-						minWidth: editable ? 40 : 0,
-						maxWidth: "max-content",
+						flex: 1,
 						display: "flex",
 						alignItems: "center",
 						position: "relative",
@@ -92,7 +91,7 @@ export function KanbanQuickActions({
 							whiteSpace: "nowrap",
 						}}
 					>
-						{dateLabel}
+						{dueDate ? formatDateTime(dueDate) : t("canvas.kanban.dueDate")}
 					</span>
 					{editable && (
 						<input

@@ -20,7 +20,6 @@ import {
 	Users,
 } from "lucide-react";
 import { Link } from "react-router";
-import { BoardTimestamp } from "./board-timestamp";
 
 export interface BoardLibraryBoard {
 	id: string;
@@ -117,6 +116,7 @@ export function BoardLibraryGridCard({
 	emptyPreviewLabel,
 	actions,
 }: BoardLibraryGridCardProps) {
+	const { t, locale } = useI18n();
 	const isActiveTab = tab === "boards";
 
 	return (
@@ -154,9 +154,13 @@ export function BoardLibraryGridCard({
 							<p className="truncate font-semibold text-sm hover:text-primary transition-colors text-foreground">
 								{board.name}
 							</p>
-							<p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+							<p className="board-date text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
 								<Clock className="h-3 w-3 shrink-0" />
-								<BoardTimestamp kind="updated" value={board.updatedAt} />
+								<span>
+									{t("boardLibrary.updatedAt", {
+										date: new Date(board.updatedAt).toLocaleDateString(locale),
+									})}
+								</span>
 							</p>
 						</Link>
 					) : (
@@ -164,12 +168,17 @@ export function BoardLibraryGridCard({
 							<p className="truncate font-semibold text-sm text-foreground">
 								{board.name}
 							</p>
-							<p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+							<p className="board-date text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
 								<Archive className="h-3 w-3 shrink-0" />
-								<BoardTimestamp
-									kind="archived"
-									value={board.archivedAt ?? board.updatedAt}
-								/>
+								<span>
+									{t("project.canvasLibrary.archivedAt", {
+										date: new Date(
+											board.archivedAt
+												? String(board.archivedAt)
+												: String(board.updatedAt),
+										).toLocaleDateString(locale),
+									})}
+								</span>
 							</p>
 						</div>
 					)}
@@ -203,7 +212,7 @@ export function BoardLibraryListRow({
 	isOwner,
 	actions,
 }: BoardLibraryListRowProps) {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const isActiveTab = tab === "boards";
 
 	return (
@@ -226,14 +235,19 @@ export function BoardLibraryListRow({
 						</span>
 					)}
 
-					<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+					<div className="board-date flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted-foreground">
 						<span className="flex items-center gap-1">
 							<Calendar className="h-3 w-3" />
-							<BoardTimestamp kind="created" value={board.createdAt} />
+							{t("boardLibrary.createdAt", {
+								date: new Date(board.createdAt).toLocaleDateString(locale),
+							})}
 						</span>
+						<span className="hidden sm:inline">•</span>
 						<span className="flex items-center gap-1">
 							<Clock className="h-3 w-3" />
-							<BoardTimestamp kind="updated" value={board.updatedAt} />
+							{t("boardLibrary.updatedAt", {
+								date: new Date(board.updatedAt).toLocaleDateString(locale),
+							})}
 						</span>
 					</div>
 				</div>

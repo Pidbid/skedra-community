@@ -240,6 +240,14 @@ select {
 	font: inherit;
 }
 
+/* Emoji fonts in the body stack can give ASCII digits a full emoji cell. */
+.board-date {
+	font-family: Arial, "Liberation Sans", system-ui, sans-serif;
+	font-variant-numeric: proportional-nums;
+	letter-spacing: normal;
+	word-spacing: normal;
+}
+
 .workspace-hero {
 	background: radial-gradient(
 			circle at 0% 0%,
