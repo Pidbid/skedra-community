@@ -14,10 +14,16 @@ const visualChangesSchema = z
 
 export const elementEditSchema = z
 	.object({
-		elementId: z.string().min(1),
+		elementId: z
+			.string()
+			.min(1)
+			.describe("Existing ID from get_board_canvas_state."),
 		changes: visualChangesSchema,
 	})
-	.strict();
+	.strict()
+	.describe(
+		'Patch existing elements by ID, not new objects as in add_board_elements. Supply only changed fields with absolute values; omitted fields stay unchanged. Example edits: [{"elementId":"title-id","changes":{"text":"复核"}},{"elementId":"body-id","changes":{"text":"已检查\\n待提交","height":72}}]. Use reorder_board_elements, not zIndex, for existing layers.',
+	);
 
 export type McpCanvasElementEdit = z.infer<typeof elementEditSchema>;
 

@@ -5,6 +5,7 @@
  * Env:
  *   SKEDRA_API_URL  — z.B. http://localhost:3001/api/v1
  *   SKEDRA_API_KEY  — sked_… Key aus den Skedra-Einstellungen
+ *   SKEDRA_MCP_WEB_URL — optional public web origin and proxy path for board links
  */
 
 import { randomUUID } from "node:crypto";
@@ -27,6 +28,7 @@ import {
 	aiSequenceDiagramEditActionSchema,
 } from "@skedra/shared/ai-generation";
 import { z } from "zod";
+import { createBoardUrlBuilder } from "./board-url.js";
 import {
 	type EncryptedBoardUpdate,
 	createPlainCanvasMutationUpdate,
@@ -109,19 +111,12 @@ async function readBoardState(
 	boardId: string,
 	e2eeKey?: string,
 ) {
-	const [{ board }, updates] = await Promise.all([
-		client.getBoard(boardId),
-		loadEncryptedBoardUpdates(client, boardId),
-	]);
-	if (board.encryptionMode === "e2ee" && !e2eeKey) {
-		throw new Error(
-			"Dieses Board ist E2EE-verschlüsselt. Übergib den e2eeKey aus Skedra.",
-		);
-	}
-	const state =
-		board.encryptionMode === "server"
-			? readPlainBoardState(updates)
-			: decryptBoardState(updates, e2eeKey as string);
+	const { board, updates, state } = await loadBoardMutationState(
+		client,
+		boardId,
+		e2eeKey,
+		"Dieses Board ist E2EE-verschlüsselt. Übergib den e2eeKey aus Skedra.",
+	);
 	const lastUpdate = updates.at(-1);
 	return {
 		boardId,
@@ -141,15 +136,14 @@ async function loadBoardMutationState(
 	client: SkedraApiClient,
 	boardId: string,
 	e2eeKey?: string,
+	missingKeyMessage = "Dieses Board ist E2EE-verschluesselt. Uebergib den e2eeKey aus Skedra.",
 ) {
 	const [{ board }, updates] = await Promise.all([
 		client.getBoard(boardId),
 		loadEncryptedBoardUpdates(client, boardId),
 	]);
 	if (board.encryptionMode === "e2ee" && !e2eeKey) {
-		throw new Error(
-			"Dieses Board ist E2EE-verschluesselt. Uebergib den e2eeKey aus Skedra.",
-		);
+		throw new Error(missingKeyMessage);
 	}
 	const state =
 		board.encryptionMode === "server"
@@ -199,7 +193,11 @@ async function pushBoardMutation(
 /** Lazy init — der Key wird erst beim ersten Tool-Aufruf benoetigt, nicht beim Prozessstart. */
 export function createSkedraMcpServer(
 	clientFactory: () => SkedraApiClient = createSkedraClientFromEnv,
+	{ webUrl, appUrl }: { webUrl?: string; appUrl?: string } = {
+		webUrl: process.env.SKEDRA_MCP_WEB_URL,
+	},
 ) {
+	const urlForBoard = createBoardUrlBuilder(webUrl, appUrl);
 	let client: SkedraApiClient | null = null;
 	const getClient = () => {
 		if (!client) client = clientFactory();
@@ -213,7 +211,8 @@ export function createSkedraMcpServer(
 		},
 		{
 			instructions:
-				"Skedra Whiteboard MCP. Nutze list_boards zuerst und get_board_canvas_state, wenn du bestehende Inhalte lesen oder mit edit_board_elements bearbeiten musst. Schichte überlappende neue Elemente mit zIndex in add_board_elements (Hintergrund klein, Beschriftung gross) und korrigiere bestehende Ebenen mit reorder_board_elements. Für Sequenzdiagramme nutze list_sequence_diagrams vor edit_sequence_diagram. Für Projektpläne nutze list_gantt_charts vor edit_gantt_chart, damit chartId, taskId und dependencyIndex stimmen. Für strukturierte Inhalte stehen create_kanban_board, create_sequence_diagram und create_gantt_chart bereit. Serverseitig verschlüsselte Boards funktionieren automatisch mit API-Key und Board-Berechtigung. Nur E2EE-Boards benötigen zusätzlich den e2eeKey aus Skedra. Alle Änderungen erscheinen sofort live.",
+				"Skedra Whiteboard MCP. Start with list_boards. Use board.url from create_board, get_board, list_boards or list_archived_boards as the ordinary access link. It uses SKEDRA_MCP_WEB_URL, then the HTTP server's APP_URL, otherwise a relative /board/<id> path. Never infer a web host from the API endpoint or append API keys, OAuth tokens or E2EE keys. Links do not grant access or enable public sharing. " +
+				"Read get_board_canvas_state before editing existing content with edit_board_elements. Use zIndex in add_board_elements (lower for backgrounds, higher for labels) and reorder_board_elements for existing layers. Use list_sequence_diagrams before edit_sequence_diagram and list_gantt_charts before edit_gantt_chart to obtain chartId, taskId and dependencyIndex. Create structured content with create_kanban_board, create_sequence_diagram or create_gantt_chart. Server-encrypted boards need only authentication and board permissions. Only E2EE boards also require the e2eeKey from Skedra. All changes appear live.",
 		},
 	);
 
@@ -221,6 +220,28 @@ export function createSkedraMcpServer(
 		return {
 			content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
 		};
+	}
+
+	function withBoardUrl(board: unknown) {
+		if (
+			!board ||
+			typeof board !== "object" ||
+			!("id" in board) ||
+			typeof board.id !== "string"
+		) {
+			return board;
+		}
+		return { ...board, url: urlForBoard(board.id) };
+	}
+
+	function boardMetadataResult(
+		result: { board: unknown } | { boards: unknown[] },
+	) {
+		return textResult(
+			"boards" in result
+				? { ...result, boards: result.boards.map(withBoardUrl) }
+				: { ...result, board: withBoardUrl(result.board) },
+		);
 	}
 
 	server.registerTool(
@@ -236,7 +257,7 @@ export function createSkedraMcpServer(
 				"Listet alle aktiven Whiteboards des authentifizierten Users.",
 			inputSchema: z.object({}),
 		},
-		async () => textResult(await getClient().listBoards()),
+		async () => boardMetadataResult(await getClient().listBoards()),
 	);
 
 	server.registerTool(
@@ -251,7 +272,7 @@ export function createSkedraMcpServer(
 			description: "Listet Boards im Papierkorb.",
 			inputSchema: z.object({}),
 		},
-		async () => textResult(await getClient().listArchivedBoards()),
+		async () => boardMetadataResult(await getClient().listArchivedBoards()),
 	);
 
 	server.registerTool(
@@ -271,7 +292,7 @@ export function createSkedraMcpServer(
 			}),
 		},
 		async ({ name, encryptionMode }) =>
-			textResult(await getClient().createBoard(name, encryptionMode)),
+			boardMetadataResult(await getClient().createBoard(name, encryptionMode)),
 	);
 
 	server.registerTool(
@@ -288,7 +309,8 @@ export function createSkedraMcpServer(
 				boardId: z.string().uuid(),
 			}),
 		},
-		async ({ boardId }) => textResult(await getClient().getBoard(boardId)),
+		async ({ boardId }) =>
+			boardMetadataResult(await getClient().getBoard(boardId)),
 	);
 
 	server.registerTool(
