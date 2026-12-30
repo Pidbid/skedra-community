@@ -44,6 +44,10 @@ import {
 	orderMcpCanvasElementInputs,
 } from "./element-input.js";
 import { buildMcpLayerUpdates, layerOperationSchema } from "./layer-order.js";
+import {
+	type LayoutMutationResult,
+	registerLayoutTools,
+} from "./layout-tools.js";
 import { closeRenderer } from "./render/browser.js";
 import { registerRenderTools } from "./render/tools.js";
 import { getMcpSequenceAppearance } from "./sequence-appearance.js";
@@ -344,6 +348,26 @@ export function createSkedraMcpServer(
 
 	registerRenderTools(server, (boardId, e2eeKey) =>
 		readBoardState(getClient(), boardId, e2eeKey),
+	);
+
+	registerLayoutTools(
+		server,
+		(boardId, e2eeKey) => readBoardState(getClient(), boardId, e2eeKey),
+		async (boardId, e2eeKey, plan): Promise<LayoutMutationResult> => {
+			const mutationState = await loadBoardMutationState(
+				getClient(),
+				boardId,
+				e2eeKey,
+			);
+			return pushBoardMutation(
+				getClient(),
+				boardId,
+				e2eeKey,
+				mutationState.updates,
+				mutationState.board.encryptionMode,
+				plan,
+			);
+		},
 	);
 
 	server.registerTool(

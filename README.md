@@ -45,7 +45,7 @@ available after the changes are merged and the release workflow succeeds.
 - Accounts, teams, roles, permissions, comments, mentions and board activity.
 - Real-time collaboration, encrypted storage and optional end-to-end encryption.
 - Share links, presentations and read-only embeds.
-- MCP server with 23 tools for structured, editable agent workflows.
+- MCP server with 33 tools (26 existing plus 7 layout tools) for structured, editable agent workflows. Layout mutations support dry-run previews, atomic writes and locked-element protection.
 - Shape libraries with `.skedralib` import and a self-hosted catalog.
 - Optional AI with your own provider or local models, and optional LiveKit calls.
 - Embeddable React SDK using the same canvas model, renderer and editor.
@@ -60,7 +60,8 @@ https://YOUR-SKEDRA-INSTANCE/api/mcp
 
 Sign in to that instance through OAuth. API-key and local stdio configurations
 are available in **Settings > API Keys & MCP**. There is no central hosted MCP
-endpoint. See [docs/MCP.md](docs/MCP.md).
+endpoint. See [docs/MCP.md](docs/MCP.md) for the seven layout tools, dry-run
+previews, validation results and atomic mutation semantics.
 
 ## Development
 

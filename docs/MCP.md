@@ -1,6 +1,6 @@
 # MCP for self-hosted Skedra
 
-Skedra includes 26 MCP tools. Changes remain native, editable board content. Screenshots and measurements are read-only.
+Skedra includes 33 MCP tools: 26 general board, canvas, diagram, access and rendering tools plus 7 layout tools. Changes remain native, editable board content. Screenshots, measurements and layout validation are read-only.
 
 | Task | Tools |
 | --- | --- |
@@ -10,6 +10,54 @@ Skedra includes 26 MCP tools. Changes remain native, editable board content. Scr
 | Plan work | `create_kanban_board`, `create_gantt_chart`, `list_gantt_charts`, `edit_gantt_chart` |
 | Diagram a sequence | `create_sequence_diagram`, `list_sequence_diagrams`, `edit_sequence_diagram` |
 | Manage access and review activity | `list_board_team_roles`, `invite_board_member`, `list_activity`, `list_board_activity` |
+| Arrange canvas content | `validate_board_layout`, `align_elements`, `distribute_elements`, `fit_container`, `move_group`, `duplicate_group`, `auto_layout` |
+
+## Layout tools
+
+The seven layout tools operate on native canvas elements and use the same board permissions and encryption rules as the other canvas tools. Read `get_board_canvas_state` first and pass element, group and frame IDs returned for that board; IDs are never resolved across boards.
+
+`validate_board_layout` is read-only. It checks a proposed layout selection and returns validation issues without writing. The other six tools are mutations. Each accepts `dryRun`; with `dryRun: true` it computes and returns the proposed changes and validation issues without appending a board update. With `dryRun: false` (the default), a valid request is applied as one atomic board mutation. A failed validation writes nothing—there is no partial alignment, move, copy or auto-layout.
+
+Locked elements are never changed. If a requested selection includes a locked element, the operation reports a locking validation issue and leaves that element untouched; elements outside the selection are untouched as well. A dry run is therefore safe for previewing an operation, including on E2EE boards (supply `e2eeKey` when required). Mutation results identify the changed elements and update; they do not expose IDs from another board.
+
+Validation issues identify the affected element or group when available and include an issue `type`, `severity` (`warning` or `error`), `elementIds`, and a human-readable `message`; some checks also include `overflowPx`, `suggestion` or `uncertain`. The current issue types are `text_overflow`, `text_overlap`, `frame_bounds`, `connector_crossing`, `insufficient_spacing` and `contrast`. `minSpacing` and `minContrast` can tune the spacing and contrast checks. Treat returned issues as authoritative rather than applying a partial result.
+
+### Tool operations
+
+- `align_elements` aligns the selected elements or groups to an `alignment` edge (`top`, `bottom`, `left`, `right`, `horizontal-center` or `vertical-center`).
+- `distribute_elements` distributes three or more selected elements or groups evenly on the requested horizontal or vertical axis while preserving the outer bounds.
+- `fit_container` fits selected content to a containing frame or container using the requested padding; it validates the container and selection before changing positions.
+- `move_group` moves a selected group by a canvas-coordinate delta. The group membership is preserved.
+- `duplicate_group` duplicates a selected group with a canvas-coordinate offset, creating new element IDs in the same board.
+- `auto_layout` lays out the requested elements/groups using the selected layout mode and spacing options. It is the only layout tool that computes positions for a whole arrangement; preview it with `dryRun` before committing.
+
+### Auto-layout example
+
+First inspect the board and select the IDs you want to arrange. Then preview a vertical arrangement:
+
+```json
+{
+  "boardId": "11111111-1111-4111-8111-111111111111",
+  "elementIds": ["step-a", "step-b", "step-c"],
+  "direction": "vertical",
+  "gap": 32,
+  "dryRun": true
+}
+```
+
+If the returned validation issues are empty, repeat the same request with `dryRun: false` to append the single atomic mutation. For example, a horizontal row can be committed as:
+
+```json
+{
+  "boardId": "11111111-1111-4111-8111-111111111111",
+  "elementIds": ["step-a", "step-b", "step-c"],
+  "direction": "horizontal",
+  "gap": 24,
+  "dryRun": false
+}
+```
+
+For a flow-style arrangement, use the operation's supported mode and spacing fields from the tool schema; do not infer a new coordinate origin from a frame or group.
 
 ## Remote connection through OAuth
 
