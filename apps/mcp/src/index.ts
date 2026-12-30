@@ -44,6 +44,8 @@ import {
 	orderMcpCanvasElementInputs,
 } from "./element-input.js";
 import { buildMcpLayerUpdates, layerOperationSchema } from "./layer-order.js";
+import { closeRenderer } from "./render/browser.js";
+import { registerRenderTools } from "./render/tools.js";
 import { getMcpSequenceAppearance } from "./sequence-appearance.js";
 
 /** Factory-Defaults für Canvas-Elemente aus dem MCP (eigene IDs, neutraler Stroke). */
@@ -212,7 +214,8 @@ export function createSkedraMcpServer(
 		{
 			instructions:
 				"Skedra Whiteboard MCP. Start with list_boards. Use board.url from create_board, get_board, list_boards or list_archived_boards as the ordinary access link. It uses SKEDRA_MCP_WEB_URL, then the HTTP server's APP_URL, otherwise a relative /board/<id> path. Never infer a web host from the API endpoint or append API keys, OAuth tokens or E2EE keys. Links do not grant access or enable public sharing. " +
-				"Read get_board_canvas_state before editing existing content with edit_board_elements. Use zIndex in add_board_elements (lower for backgrounds, higher for labels) and reorder_board_elements for existing layers. Use list_sequence_diagrams before edit_sequence_diagram and list_gantt_charts before edit_gantt_chart to obtain chartId, taskId and dependencyIndex. Create structured content with create_kanban_board, create_sequence_diagram or create_gantt_chart. Server-encrypted boards need only authentication and board permissions. Only E2EE boards also require the e2eeKey from Skedra. All changes appear live.",
+				"Read get_board_canvas_state before editing existing content with edit_board_elements. Use measure_text before drawing to size labels. After drawing, use measure_elements to check visible bounds and text clipping, then get_board_screenshot to inspect the PNG. Use element and frame IDs from get_board_canvas_state to focus on part of a board. " +
+				"Use zIndex in add_board_elements (lower for backgrounds, higher for labels) and reorder_board_elements for existing layers. Use list_sequence_diagrams before edit_sequence_diagram and list_gantt_charts before edit_gantt_chart to obtain chartId, taskId and dependencyIndex. Create structured content with create_kanban_board, create_sequence_diagram or create_gantt_chart. Server-encrypted boards need only authentication and board permissions. Only E2EE boards also require the e2eeKey from Skedra. All changes appear live.",
 		},
 	);
 
@@ -337,6 +340,10 @@ export function createSkedraMcpServer(
 		},
 		async ({ boardId, e2eeKey }) =>
 			textResult(await readBoardState(getClient(), boardId, e2eeKey)),
+	);
+
+	registerRenderTools(server, (boardId, e2eeKey) =>
+		readBoardState(getClient(), boardId, e2eeKey),
 	);
 
 	server.registerTool(
@@ -988,6 +995,9 @@ export function createSkedraMcpServer(
 async function main() {
 	const server = createSkedraMcpServer();
 	const transport = new StdioServerTransport();
+	process.stdin.once("end", () => {
+		void closeRenderer();
+	});
 	await server.connect(transport);
 }
 

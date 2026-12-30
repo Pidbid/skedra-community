@@ -18,21 +18,27 @@
 		"skedra-mcp": "./dist/index.js"
 	},
 	"scripts": {
-		"build": "tsc && esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/index.js",
-		"test": "node --import tsx --test \"src/*.test.ts\"",
-		"start": "node --env-file=../../.env dist/index.js",
-		"stdio": "tsx --env-file=../../.env src/index.ts"
+		"build": "node build-render.mjs && tsc && esbuild src/index.ts --bundle --platform=node --format=esm --external:puppeteer-core --outfile=dist/index.js",
+		"test": "pnpm run build && node --import tsx --test \"src/**/*.test.ts\"",
+		"start": "node --env-file-if-exists=../../.env dist/index.js",
+		"stdio": "node build-render.mjs && node --env-file-if-exists=../../.env --import tsx src/index.ts"
 	},
 	"dependencies": {
 		"@modelcontextprotocol/sdk": "^1.31.0",
 		"@skedra/canvas-core": "workspace:*",
 		"@skedra/canvas-io": "workspace:*",
 		"@skedra/shared": "workspace:*",
+		"puppeteer-core": "24.40.0",
 		"yjs": "^13.6.29",
 		"zod": "^4.6.6"
 	},
 	"devDependencies": {
+		"@skedra/canvas-react": "workspace:*",
 		"@types/node": "^22.10.0",
+		"@types/react": "^19.0.0",
+		"@types/react-dom": "^19.0.0",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0",
 		"tsx": "^4.19.0",
 		"typescript": "^5.7.0"
 	}

@@ -31,8 +31,13 @@ RUN pnpm --filter @skedra/react build
 RUN pnpm --filter @skedra/web build
 RUN VITE_BASE_PATH=/libraries/ pnpm --filter @skedra/libraries build
 
-FROM base AS server
-ENV NODE_ENV=production
+FROM base AS render-runtime
+ENV NODE_ENV=production \
+    SKEDRA_CHROMIUM_PATH=/usr/bin/chromium-browser \
+    SKEDRA_CHROMIUM_NO_SANDBOX=1
+RUN apk add --no-cache chromium fontconfig font-dejavu font-liberation font-noto font-noto-cjk
+
+FROM render-runtime AS server
 COPY --from=build /app /app
 EXPOSE 3001
 
@@ -54,13 +59,12 @@ RUN pnpm exec esbuild apps/api/src/index.ts \
     --external:drizzle-orm \
     --external:hono \
     --external:nodemailer \
+    --external:puppeteer-core \
     --external:yjs \
     --external:zod
 RUN rm -rf /runtime/api/src /runtime/api/dist /runtime/api/.turbo /runtime/api/.tmp /runtime/api/tsconfig.json /runtime/api/node_modules/@skedra
 
-FROM node:22.23.4-alpine AS api
-WORKDIR /app
-ENV NODE_ENV=production
+FROM render-runtime AS api
 COPY LICENSE /usr/share/doc/skedra/LICENSE
 RUN apk add --no-cache postgresql-client
 COPY --from=api-package /runtime/api ./
@@ -88,9 +92,7 @@ RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh
 COPY --from=build /app/apps/libraries/dist /usr/share/nginx/html
 EXPOSE 80
 
-FROM node:22.23.4-alpine AS standalone
-WORKDIR /app
-ENV NODE_ENV=production
+FROM render-runtime AS standalone
 COPY LICENSE /usr/share/doc/skedra/LICENSE
 RUN apk add --no-cache nginx postgresql16 postgresql16-client su-exec
 COPY --from=api-package /runtime/api /app/api
