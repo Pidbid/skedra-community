@@ -22,7 +22,7 @@ export const elementEditSchema = z
 	})
 	.strict()
 	.describe(
-		'Patch existing elements by ID, not new objects as in add_board_elements. Supply only changed fields with absolute values; omitted fields stay unchanged. Example edits: [{"elementId":"title-id","changes":{"text":"复核"}},{"elementId":"body-id","changes":{"text":"已检查\\n待提交","height":72}}]. Use reorder_board_elements, not zIndex, for existing layers.',
+		'Patch existing elements by ID, not new objects as in add_board_elements. Supply only changed fields; scalar position/size fields use absolute board values, while points remain local [dx,dy] offsets from the element x/y. Omitted fields stay unchanged. Example edits: [{"elementId":"title-id","changes":{"text":"复核"}},{"elementId":"body-id","changes":{"text":"已检查\\n待提交","height":72}}]. Use reorder_board_elements, not zIndex, for existing layers.',
 	);
 
 export type McpCanvasElementEdit = z.infer<typeof elementEditSchema>;
