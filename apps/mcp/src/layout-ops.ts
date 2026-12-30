@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+	buildCanvasBindingSyncUpdates,
 	getAlignmentUpdates,
 	getBBox,
 	getCombinedBBox,
@@ -438,6 +439,9 @@ export function planAutoLayout(
 	elements: CanvasElement[],
 	operation: AutoLayoutOperation,
 ): LayoutOperationResult {
+	const originalElements = new Map(
+		elements.map((element) => [element.id, element]),
+	);
 	const container = operation.containerId
 		? elements.find((element) => element.id === operation.containerId)
 		: undefined;
@@ -582,7 +586,14 @@ export function planAutoLayout(
 		}
 		cross += crossSize + gap;
 	}
-	return result(unlockedUpdates(chosen, updates));
+	const directUpdates = unlockedUpdates(elements, updates);
+	const bindingUpdates = buildCanvasBindingSyncUpdates(
+		originalElements,
+		directUpdates,
+	);
+	return result(
+		unlockedUpdates(elements, [...directUpdates, ...bindingUpdates]),
+	);
 }
 
 export type LayoutOperation =

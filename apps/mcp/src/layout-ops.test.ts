@@ -130,3 +130,39 @@ test("auto layout places items with the requested gap", () => {
 	assert.equal(finalPositions.get("b")?.x, 0);
 	assert.equal(finalPositions.get("a")?.x, 30);
 });
+
+test("auto layout synchronizes bound arrow endpoints", () => {
+	const elements = [
+		element("target", 100, 0),
+		element("other", 0, 0),
+		element("arrow", 120, 5, {
+			type: "arrow",
+			width: 20,
+			height: 0,
+			points: [
+				[0, 0],
+				[20, 0],
+			],
+			startBinding: { elementId: "target", fixedPoint: [1, 0.5] },
+		}),
+	];
+	const plan = planAutoLayout(elements, {
+		elementIds: ["target", "other"],
+		direction: "horizontal",
+		gap: 10,
+	});
+
+	assert.equal(
+		plan.updates.find((update) => update.id === "target")?.changes.x,
+		30,
+	);
+	const arrowUpdate = plan.updates.find((update) => update.id === "arrow");
+	assert.deepEqual(arrowUpdate?.changes, {
+		x: 50,
+		width: 90,
+		points: [
+			[0, 0],
+			[90, 0],
+		],
+	});
+});

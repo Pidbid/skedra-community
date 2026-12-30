@@ -1,6 +1,6 @@
 import {
-	arrowHeadLengthForType,
 	type CanvasElement,
+	arrowHeadLengthForType,
 	getUntransformedBBox,
 	transformCanvasElementPoint,
 } from "@skedra/canvas-core";
